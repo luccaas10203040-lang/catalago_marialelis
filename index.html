@@ -171,6 +171,9 @@
         <span id="cloud-sync-status" class="text-amber-200 font-semibold">● Conectando à nuvem...</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openAddProductModal()" class="px-3 py-1.5 rounded-xl bg-champagne-500 hover:bg-champagne-600 text-white font-bold transition shadow-xs">
+          ➕ Novo Produto
+        </button>
         <button onclick="openContactsEditor()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold transition">
           📞 Editar Contatos
         </button>
@@ -359,6 +362,83 @@
     </div>
   </div>
 
+  <!-- Modal Adicionar Novo Produto / Slot -->
+  <div id="add-product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4" onclick="if (event.target === this) closeAddProductModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-champagne-300 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-serenity-900">➕ Adicionar Novo Produto</h3>
+        <button type="button" onclick="closeAddProductModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-serenity-900 block mb-1">Nome do Produto *</label>
+          <input id="new-prod-name" type="text" placeholder="Ex: Escapulário Inox" class="w-full px-3 py-2 rounded-xl border border-serenity-200">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-serenity-900 block mb-1">Categoria</label>
+            <select id="new-prod-cat" class="w-full px-3 py-2 rounded-xl border border-serenity-200 bg-white">
+              <option value="colares">Colares & Cordões</option>
+              <option value="pulseiras">Pulseiras & Tornozeleiras</option>
+              <option value="brincos">Brincos & Anéis</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-serenity-900 block mb-1">Preço (R$) *</label>
+            <input id="new-prod-price" type="number" step="0.01" min="0" placeholder="25.00" class="w-full px-3 py-2 rounded-xl border border-serenity-200">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-serenity-900 block mb-1">Material</label>
+          <input id="new-prod-material" type="text" value="Aço inoxidável 316L" class="w-full px-3 py-2 rounded-xl border border-serenity-200">
+        </div>
+        <div class="bg-serenity-50 p-3 rounded-2xl border border-serenity-200 space-y-2">
+          <label class="font-bold text-serenity-900 block">Tipo de Produto:</label>
+          <div class="flex gap-3">
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input type="radio" name="new-prod-type" value="single" checked onchange="toggleNewProdVariantsInput()">
+              <span>Modelo único</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input type="radio" name="new-prod-type" value="multi" onchange="toggleNewProdVariantsInput()">
+              <span>Várias cores / opções</span>
+            </label>
+          </div>
+          <div id="new-prod-variants-wrap" class="hidden pt-1">
+            <label class="text-[11px] font-bold text-serenity-800 block mb-1">Cores ou opções (separadas por vírgula)</label>
+            <input id="new-prod-variants" type="text" placeholder="Ex: Rosa, Azul, Prata, Dourado" class="w-full px-3 py-2 rounded-xl border border-serenity-200 bg-white">
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeAddProductModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="saveNewProduct()" class="flex-1 py-2.5 rounded-2xl bg-serenity-600 hover:bg-serenity-700 text-white text-xs font-bold">Criar Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Cor/Opção em Slot Existente -->
+  <div id="add-variant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4" onclick="if (event.target === this) closeAddVariantModal()">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-champagne-300 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-serenity-900">➕ Adicionar Cor / Opção</h3>
+          <p id="add-variant-prod-name" class="text-[11px] font-bold text-champagne-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeAddVariantModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="font-bold text-serenity-900 block">Nome da nova cor ou opção</label>
+        <input id="add-variant-name-input" type="text" placeholder="Ex: Lilás, Dourado, Prata 45cm..." class="w-full px-3 py-2.5 rounded-xl border border-serenity-200">
+        <p class="text-[10px] text-slate-500">Se este produto estava como modelo único, ele passará a mostrar as opções escolhidas.</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeAddVariantModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="confirmAddVariant()" class="flex-1 py-2.5 rounded-2xl bg-serenity-600 hover:bg-serenity-700 text-white text-xs font-bold">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl bg-serenity-900 text-white text-xs font-bold shadow-xl border border-champagne-400"></div>
 
   <!-- Modal Gerenciador de Fotos -->
@@ -485,6 +565,7 @@
     let zoomScale = 1;
     let photoEditProductId = null;
     let photoEditVariant = null;
+    let addVariantProductId = null;
 
     const CATEGORY_LABELS = {
       colares: 'Colares & Cordões',
@@ -910,6 +991,119 @@
       showToast(`Preço de "${p.name}" atualizado!`);
     }
 
+    function openAddProductModal() {
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '';
+      document.getElementById('new-prod-material').value = 'Aço inoxidável 316L';
+      document.getElementById('new-prod-variants').value = '';
+      document.getElementById('new-prod-cat').value = (currentMenu !== 'all' && currentMenu !== 'contatos') ? currentMenu : 'colares';
+      const singleRadio = document.querySelector('input[name="new-prod-type"][value="single"]');
+      if (singleRadio) singleRadio.checked = true;
+      toggleNewProdVariantsInput();
+      const m = document.getElementById('add-product-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAddProductModal() {
+      const m = document.getElementById('add-product-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function toggleNewProdVariantsInput() {
+      const selected = document.querySelector('input[name="new-prod-type"]:checked');
+      const wrap = document.getElementById('new-prod-variants-wrap');
+      if (wrap) wrap.classList.toggle('hidden', !selected || selected.value !== 'multi');
+    }
+
+    function saveNewProduct() {
+      const name = (document.getElementById('new-prod-name').value || '').trim();
+      const category = document.getElementById('new-prod-cat').value || 'colares';
+      const price = Math.max(0, Number(document.getElementById('new-prod-price').value) || 0);
+      const material = (document.getElementById('new-prod-material').value || '').trim() || 'Aço inoxidável 316L';
+      const type = document.querySelector('input[name="new-prod-type"]:checked')?.value || 'single';
+
+      if (!name) {
+        showToast('Digite o nome do produto.');
+        return;
+      }
+
+      let variants = ['Padrão'];
+      if (type === 'multi') {
+        const raw = (document.getElementById('new-prod-variants').value || '');
+        const parsed = raw.split(',').map(v => v.trim()).filter(Boolean);
+        if (parsed.length > 0) variants = parsed;
+      }
+
+      state.products.push({
+        id: 'p-' + Date.now(),
+        category,
+        name,
+        price,
+        material,
+        status: 'available',
+        variants,
+        variantStatus: {},
+        hiddenVariants: [],
+        variantImages: {}
+      });
+
+      saveState();
+      closeAddProductModal();
+      renderCurrentMenu();
+      showToast(`✨ Novo produto "${name}" adicionado!`);
+    }
+
+    function deleteProductSlot(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      state.products = state.products.filter(x => x.id !== prodId);
+      saveState();
+      renderCurrentMenu();
+      showToast(`🗑️ "${p.name}" removido do catálogo.`);
+    }
+
+    function openAddVariantModal(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      addVariantProductId = prodId;
+      document.getElementById('add-variant-prod-name').textContent = p.name;
+      document.getElementById('add-variant-name-input').value = '';
+      const m = document.getElementById('add-variant-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => document.getElementById('add-variant-name-input').focus(), 80);
+    }
+
+    function closeAddVariantModal() {
+      const m = document.getElementById('add-variant-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      addVariantProductId = null;
+    }
+
+    function confirmAddVariant() {
+      const newVar = (document.getElementById('add-variant-name-input').value || '').trim();
+      if (!newVar || !addVariantProductId) {
+        showToast('Digite o nome da cor ou opção.');
+        return;
+      }
+      const p = state.products.find(x => x.id === addVariantProductId);
+      if (!p) return;
+      p.variants = p.variants || [];
+      if (p.variants.includes(newVar)) {
+        showToast('Essa cor/opção já existe neste produto.');
+        return;
+      }
+      p.variants.push(newVar);
+      selectedVariantByProduct[p.id] = newVar;
+      saveState();
+      closeAddVariantModal();
+      renderCurrentMenu();
+      showToast(`➕ "${newVar}" adicionado em ${p.name}!`);
+    }
+
     function renderCurrentMenu() {
       const grid = document.getElementById('catalog-cards-grid');
       const contactsView = document.getElementById('contacts-menu-view');
@@ -939,10 +1133,18 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full bg-white/90 rounded-3xl p-8 text-center text-xs text-serenity-700 font-semibold">Nenhuma peça encontrada para "${q}".</div>`;
+        if (isEditor) {
+          grid.innerHTML += `
+            <button type="button" onclick="openAddProductModal()" class="col-span-full vitrine-card rounded-3xl p-8 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-serenity-400 bg-white/70 hover:bg-white text-serenity-800 transition">
+              <span class="w-12 h-12 rounded-full bg-serenity-100 border border-serenity-300 flex items-center justify-center text-2xl font-extrabold">+</span>
+              <span class="text-sm font-extrabold">Adicionar Novo Produto</span>
+            </button>
+          `;
+        }
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      const cardsHTML = filtered.map(p => {
         const hiddenList = p.hiddenVariants || [];
         const visibleVariants = (p.variants || ['Padrão']).filter(v => isEditor || !hiddenList.includes(v));
         const selectedV = selectedVariantByProduct[p.id] || visibleVariants[0] || '';
@@ -996,10 +1198,16 @@
               ${isEditor ? `
                 <div class="pt-2 mt-2 border-t border-serenity-200 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
                   <button onclick="cycleProductStatus('${p.id}')" class="px-2.5 py-1 rounded-xl bg-white border border-serenity-300 font-bold text-serenity-900 hover:bg-champagne-100">
-                    Estoque da peça: ${p.status === 'low' ? 'Poucas' : p.status === 'out' ? 'Esgotado' : 'Disponível'}
+                    Estoque: ${p.status === 'low' ? 'Poucas' : p.status === 'out' ? 'Esgotado' : 'Disponível'}
+                  </button>
+                  <button onclick="openAddVariantModal('${p.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-100 border border-emerald-300 font-bold text-emerald-900 hover:bg-emerald-200">
+                    ➕ Cor
                   </button>
                   <button onclick="openPhotoManager('${p.id}', '${(selectedV || 'Padrão').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl bg-sky-100 border border-sky-300 font-bold text-sky-900 hover:bg-sky-200">
-                    📸 Foto (${selectedV === 'Padrão' ? 'Peça' : selectedV})
+                    📸 Foto
+                  </button>
+                  <button onclick="deleteProductSlot('${p.id}')" title="Excluir este slot" class="px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 font-bold text-rose-700 hover:bg-rose-100">
+                    🗑️
                   </button>
                 </div>
               ` : ''}
@@ -1007,6 +1215,16 @@
           </div>
         `;
       }).join('');
+
+      const addSlotCardHTML = isEditor ? `
+        <button type="button" onclick="openAddProductModal()" class="vitrine-card rounded-3xl p-8 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-serenity-400 bg-white/70 hover:bg-white text-serenity-800 transition min-h-[260px]">
+          <span class="w-14 h-14 rounded-full bg-serenity-100 border-2 border-champagne-300 flex items-center justify-center text-3xl font-extrabold text-champagne-700 shadow-sm">+</span>
+          <span class="text-sm font-extrabold">Adicionar Novo Produto</span>
+          <span class="text-[11px] text-serenity-600">Clique para criar mais um slot no catálogo</span>
+        </button>
+      ` : '';
+
+      grid.innerHTML = cardsHTML + addSlotCardHTML;
     }
 
     function renderContactsList() {
